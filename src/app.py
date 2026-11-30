@@ -2,7 +2,6 @@ from math import isfinite
 
 from flask import (
     Flask,
-    current_app,
     redirect,
     render_template,
     request,
@@ -12,19 +11,19 @@ from flask import (
 from varasto import Varasto
 
 
-def _warehouses():
-    return current_app.extensions["warehouses"]
+app = Flask(__name__)
+warehouses = []
 
 
 def _warehouse(warehouse_id):
     return next(
-        (item for item in _warehouses() if item["id"] == warehouse_id), None
+        (item for item in warehouses if item["id"] == warehouse_id), None
     )
 
 
 def _error(message):
     return render_template(
-        "index.html", warehouses=_warehouses(), error=message
+        "index.html", warehouses=warehouses, error=message
     ), 400
 
 
@@ -39,12 +38,13 @@ def _positive_number(value):
     return number
 
 
+@app.route("/")
 def index():
-    return render_template("index.html", warehouses=_warehouses())
+    return render_template("index.html", warehouses=warehouses)
 
 
+@app.route("/warehouses", methods=["POST"])
 def create_warehouse():
-    warehouses = _warehouses()
     name = request.form.get("name", "").strip()
     capacity = _positive_number(request.form.get("capacity"))
     if not name or capacity is None:
@@ -56,6 +56,7 @@ def create_warehouse():
     return redirect(url_for("index"))
 
 
+@app.route("/warehouses/<int:warehouse_id>/stock", methods=["POST"])
 def update_stock(warehouse_id):
     warehouse = _warehouse(warehouse_id)
     if warehouse is None:
@@ -73,20 +74,5 @@ def update_stock(warehouse_id):
     return redirect(url_for("index"))
 
 
-def create_app():
-    app = Flask(__name__)
-    app.extensions["warehouses"] = []
-    app.add_url_rule("/", view_func=index)
-    app.add_url_rule(
-        "/warehouses", view_func=create_warehouse, methods=["POST"]
-    )
-    app.add_url_rule(
-        "/warehouses/<int:warehouse_id>/stock",
-        view_func=update_stock,
-        methods=["POST"],
-    )
-    return app
-
-
 if __name__ == "__main__":
-    create_app().run()
+    app.run()

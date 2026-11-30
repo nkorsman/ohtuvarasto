@@ -1,13 +1,13 @@
 import unittest
 
-from app import create_app
+from app import app, warehouses
 
 
 class TestWarehouseWebApp(unittest.TestCase):
     def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
+        warehouses.clear()
+        app.config["TESTING"] = True
+        self.client = app.test_client()
 
     def test_create_and_list_multiple_warehouses(self):
         self.client.post(
