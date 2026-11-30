@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouses</title>
+    <style>
+      body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; }
+      table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+      th, td { padding: .5rem; border-bottom: 1px solid #ccc; text-align: left; }
+      form { margin: .5rem 0; }
+      input { max-width: 12rem; }
+      .error { color: #a00; }
+    </style>
+  </head>
+  <body>
+    <h1>Warehouses</h1>
+
+    {% if error %}
+      <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <h2>Create a warehouse</h2>
+    <form action="{{ url_for('create_warehouse') }}" method="post">
+      <label>Name <input name="name" required></label>
+      <label>Capacity <input name="capacity" type="number" min="0.01" step="any" required></label>
+      <button type="submit">Create</button>
+    </form>
+
+    <h2>Stock</h2>
+    {% if warehouses %}
+      <table>
+        <thead>
+          <tr><th>Warehouse</th><th>Stock</th><th>Capacity</th><th>Available</th><th>Update stock</th></tr>
+        </thead>
+        <tbody>
+          {% for warehouse in warehouses %}
+            <tr>
+              <td>{{ warehouse.name }}</td>
+              <td>{{ "%.2f"|format(warehouse.stock.saldo) }}</td>
+              <td>{{ "%.2f"|format(warehouse.stock.tilavuus) }}</td>
+              <td>{{ "%.2f"|format(warehouse.stock.paljonko_mahtuu()) }}</td>
+              <td>
+                <form action="{{ url_for('update_stock', warehouse_id=warehouse.id) }}" method="post">
+                  <label>Quantity <input name="amount" type="number" min="0.01" step="any" required></label>
+                  <button type="submit" name="action" value="add">Add</button>
+                  <button type="submit" name="action" value="remove">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No warehouses yet.</p>
+    {% endif %}
+  </body>
+</html>
